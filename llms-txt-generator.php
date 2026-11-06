@@ -1,6 +1,7 @@
 <?php
 /**
  * Plugin Name:       LLMs.txt Generator
+ * Tested up to: 7.1.4
  * Plugin URI:        https://github.com/open-wp-club/llms-txt-for-wp
  * Description:       Generate llms.txt and Markdown versions of your WordPress content for AI/LLM consumption.
  * Version:           1.3.0
