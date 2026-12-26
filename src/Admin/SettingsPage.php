@@ -178,6 +178,7 @@ final class SettingsPage
                                     <p class="description">
                                         <?php
                                         printf(
+                                            /* translators: %s: URL of the llms.txt file. */
                                             esc_html__('When enabled, your llms.txt file will be accessible at %s', 'llms-txt-generator'),
                                             '<code>' . esc_html($previewUrl) . '</code>'
                                         );
@@ -236,6 +237,7 @@ final class SettingsPage
                                     <p class="description">
                                         <?php
                                         printf(
+                                            /* translators: %s: URL of the llms.txt file. */
                                             esc_html__('Adds "Llms-Txt: %s" to your robots.txt file so AI crawlers can discover it.', 'llms-txt-generator'),
                                             esc_html(home_url('/llms.txt'))
                                         );

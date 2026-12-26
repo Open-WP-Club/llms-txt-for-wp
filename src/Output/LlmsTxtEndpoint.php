@@ -101,7 +101,7 @@ final class LlmsTxtEndpoint
         }
 
         // Output content.
-        echo $content;
+        echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain-text llms.txt response (Content-Type: text/plain), not HTML; HTML-escaping would corrupt it.
 
         /**
          * Fires after llms.txt is served.

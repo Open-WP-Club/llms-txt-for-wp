@@ -365,7 +365,7 @@ final class MarkdownEndpoint
             header("{$name}: {$value}");
         }
 
-        echo $content;
+        echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markdown response (Content-Type: text/markdown), not HTML; HTML-escaping would corrupt it.
 
         do_action('llms_txt_after_markdown_serve', $content, $post);
 

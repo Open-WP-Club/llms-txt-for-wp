@@ -70,7 +70,7 @@ final class LlmsFullTxtEndpoint
             header("{$name}: {$value}");
         }
 
-        echo $content;
+        echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain-text llms-full.txt response (Content-Type: text/plain), not HTML; HTML-escaping would corrupt it.
 
         do_action('llms_full_txt_after_serve', $content);
 
