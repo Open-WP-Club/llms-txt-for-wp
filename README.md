@@ -19,7 +19,7 @@ This plugin implements the [llms.txt specification](https://llmstxt.org/) for Wo
 
 ## Requirements
 
-- WordPress 6.4 or higher
+- WordPress 6.8 or higher
 - PHP 8.2 or higher
 - Composer (for installation)
 

@@ -5,7 +5,7 @@
  * Plugin URI:        https://github.com/open-wp-club/llms-txt-for-wp
  * Description:       Generate llms.txt and Markdown versions of your WordPress content for AI/LLM consumption.
  * Version:           1.3.1
- * Requires at least: 6.4
+ * Requires at least: 6.8
  * Requires PHP:      8.2
  * Author:            Openwpclub.com
  * Author URI:        https://openwpclub.com
