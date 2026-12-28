@@ -1,0 +1,22 @@
+# Files left out of the plugin zip built by the release workflow.
+# .github and .git are not anchored: Composer packages in vendor/ ship them too.
+.git
+.github
+.gitignore
+.gitattributes
+/.claude
+.vscode
+.idea
+.DS_Store
+/.distignore
+/tests
+/docs
+/composer.json
+/composer.lock
+/phpunit*.xml*
+/phpcs.xml*
+/.phpcs.xml*
+/phpstan*
+node_modules
+*.log
+/*.zip
