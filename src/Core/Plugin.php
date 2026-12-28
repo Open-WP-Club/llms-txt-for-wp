@@ -70,8 +70,9 @@ final class Plugin
         // Endpoints
         add_action('init', [$llmsTxtEndpoint, 'registerRewriteRules']);
         add_action('init', [$llmsFullTxtEndpoint, 'registerRewriteRules']);
-        add_action('template_redirect', [$llmsTxtEndpoint, 'handleRequest']);
-        add_action('template_redirect', [$llmsFullTxtEndpoint, 'handleRequest']);
+        // Before redirect_canonical (priority 10), which sent /llms.txt to /llms.txt/.
+        add_action('template_redirect', [$llmsTxtEndpoint, 'handleRequest'], 1);
+        add_action('template_redirect', [$llmsFullTxtEndpoint, 'handleRequest'], 1);
 
         // Handle .md requests — 'wp' hook fires after query is set but before template.
         add_action('wp', [$markdownEndpoint, 'handleRequest'], 1);

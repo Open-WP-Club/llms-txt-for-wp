@@ -63,8 +63,12 @@ final class MarkdownEndpoint
             return;
         }
 
-        // Get the post
+        // Get the post. A password-protected post is not served as Markdown:
+        // the_content() here would print it without asking for the password.
         $post = $this->getRequestedPost($requestUri, $isMdRequest);
+        if ($post !== null && $post->post_password !== '') {
+            $post = null;
+        }
 
         if ($post === null) {
             if ($isMdRequest) {
@@ -354,6 +358,9 @@ final class MarkdownEndpoint
     {
         status_header(200);
         header('Content-Type: text/markdown; charset=utf-8');
+        // The same URL answers HTML or Markdown depending on Accept; a page
+        // cache must not hand the Markdown to browsers.
+        header('Vary: Accept');
         header('X-Robots-Tag: noindex');
 
         $filename = sanitize_file_name($post->post_name . '.md');
@@ -402,7 +409,7 @@ final class MarkdownEndpoint
 
         $post = get_queried_object();
 
-        if (!$post instanceof WP_Post) {
+        if (!$post instanceof WP_Post || $post->post_password !== '') {
             return;
         }
 

@@ -106,6 +106,8 @@ final class ContentAggregator
         $queryArgs = [
             'post_type'              => $postType,
             'post_status'            => 'publish',
+            // Password-protected posts are not public: leave them out.
+            'has_password'           => false,
             'posts_per_page'         => $limit,
             'orderby'                => 'date',
             'order'                  => 'DESC',
