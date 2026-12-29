@@ -69,6 +69,16 @@ final class SettingsPage
                 'default' => $this->getDefaults(),
             ]
         );
+
+        register_setting(
+            self::OPTION_GROUP,
+            'llms_txt_keep_data',
+            [
+                'type' => 'string',
+                'sanitize_callback' => static fn(mixed $value): string => 'yes' === $value ? 'yes' : 'no',
+                'default' => 'no',
+            ]
+        );
     }
 
     public function enqueueAssets(string $hook): void
@@ -626,6 +636,16 @@ final class SettingsPage
                                     <p class="description">
                                         <?php esc_html_e('A brief description that appears as a blockquote below the title. Leave empty to use your site tagline.', 'llms-txt-generator'); ?>
                                     </p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><?php esc_html_e( 'Uninstall', 'llms-txt-generator' ); ?></th>
+                                <td>
+                                    <label>
+                                        <input type="checkbox" name="llms_txt_keep_data" value="yes" <?php checked( 'yes', get_option( 'llms_txt_keep_data' ) ); ?> />
+                                        <?php esc_html_e( 'Keep data when the plugin is deleted', 'llms-txt-generator' ); ?>
+                                    </label>
+                                    <p class="description"><?php esc_html_e( 'When unticked, deleting the plugin from the Plugins screen also removes its settings and data.', 'llms-txt-generator' ); ?></p>
                                 </td>
                             </tr>
                         </table>
