@@ -20,154 +20,143 @@ use LlmsTxt\Core\Plugin;
  *
  * @package LlmsTxt\Cache
  */
-final class TransientCache
-{
-    private const CACHE_KEY          = 'llms_txt_content';
-    private const FULL_CACHE_KEY     = 'llms_txt_full';
-    private const FULL_CONTENT_KEY   = 'llms_txt_full_content';
-    private const POST_CACHE_PREFIX  = 'llms_txt_post_';
+final class TransientCache {
 
-    // -------------------------------------------------------------------------
-    // llms.txt index cache
-    // -------------------------------------------------------------------------
+	private const CACHE_KEY         = 'llms_txt_content';
+	private const FULL_CACHE_KEY    = 'llms_txt_full';
+	private const FULL_CONTENT_KEY  = 'llms_txt_full_content';
+	private const POST_CACHE_PREFIX = 'llms_txt_post_';
 
-    /**
-     * Get cached llms.txt content.
-     *
-     * @param bool $full Whether to get the full assembled file or just content sections.
-     * @return string|null Cached content or null if not found.
-     */
-    public function get(bool $full = true): ?string
-    {
-        $key    = $full ? self::FULL_CACHE_KEY : self::CACHE_KEY;
-        $cached = get_transient($key);
+	// -------------------------------------------------------------------------
+	// llms.txt index cache
+	// -------------------------------------------------------------------------
 
-        return $cached !== false ? (string) $cached : null;
-    }
+	/**
+	 * Get cached llms.txt content.
+	 *
+	 * @param bool $full Whether to get the full assembled file or just content sections.
+	 * @return string|null Cached content or null if not found.
+	 */
+	public function get( bool $full = true ): ?string {
+		$key    = $full ? self::FULL_CACHE_KEY : self::CACHE_KEY;
+		$cached = get_transient( $key );
 
-    /**
-     * Set cached llms.txt content.
-     *
-     * @param string $content Content to cache.
-     * @param bool   $full    Whether this is the full assembled file.
-     */
-    public function set(string $content, bool $full = true): void
-    {
-        $key = $full ? self::FULL_CACHE_KEY : self::CACHE_KEY;
-        set_transient($key, $content, $this->getDuration());
-    }
+		return $cached !== false ? (string) $cached : null;
+	}
 
-    /**
-     * Check if cache is valid.
-     *
-     * @param bool $full Whether to check full file or content sections.
-     */
-    public function isValid(bool $full = true): bool
-    {
-        return $this->get($full) !== null;
-    }
+	/**
+	 * Set cached llms.txt content.
+	 *
+	 * @param string $content Content to cache.
+	 * @param bool   $full    Whether this is the full assembled file.
+	 */
+	public function set( string $content, bool $full = true ): void {
+		$key = $full ? self::FULL_CACHE_KEY : self::CACHE_KEY;
+		set_transient( $key, $content, $this->getDuration() );
+	}
 
-    // -------------------------------------------------------------------------
-    // Per-post Markdown cache
-    // -------------------------------------------------------------------------
+	/**
+	 * Check if cache is valid.
+	 *
+	 * @param bool $full Whether to check full file or content sections.
+	 */
+	public function isValid( bool $full = true ): bool {
+		return $this->get( $full ) !== null;
+	}
 
-    /**
-     * Get cached Markdown for a single post.
-     */
-    public function getPost(int $postId): ?string
-    {
-        $cached = get_transient(self::POST_CACHE_PREFIX . $postId);
-        return $cached !== false ? (string) $cached : null;
-    }
+	// -------------------------------------------------------------------------
+	// Per-post Markdown cache
+	// -------------------------------------------------------------------------
 
-    /**
-     * Cache Markdown for a single post.
-     */
-    public function setPost(int $postId, string $content): void
-    {
-        set_transient(self::POST_CACHE_PREFIX . $postId, $content, $this->getDuration());
-    }
+	/**
+	 * Get cached Markdown for a single post.
+	 */
+	public function getPost( int $postId ): ?string {
+		$cached = get_transient( self::POST_CACHE_PREFIX . $postId );
+		return $cached !== false ? (string) $cached : null;
+	}
 
-    /**
-     * Invalidate the Markdown cache for a specific post.
-     *
-     * Also clears the llms-full.txt cache since that corpus contains this post.
-     */
-    public function invalidatePost(int $postId): void
-    {
-        delete_transient(self::POST_CACHE_PREFIX . $postId);
-        delete_transient(self::FULL_CONTENT_KEY);
-    }
+	/**
+	 * Cache Markdown for a single post.
+	 */
+	public function setPost( int $postId, string $content ): void {
+		set_transient( self::POST_CACHE_PREFIX . $postId, $content, $this->getDuration() );
+	}
 
-    // -------------------------------------------------------------------------
-    // llms-full.txt corpus cache
-    // -------------------------------------------------------------------------
+	/**
+	 * Invalidate the Markdown cache for a specific post.
+	 *
+	 * Also clears the llms-full.txt cache since that corpus contains this post.
+	 */
+	public function invalidatePost( int $postId ): void {
+		delete_transient( self::POST_CACHE_PREFIX . $postId );
+		delete_transient( self::FULL_CONTENT_KEY );
+	}
 
-    /**
-     * Get cached llms-full.txt corpus.
-     */
-    public function getFullContent(): ?string
-    {
-        $cached = get_transient(self::FULL_CONTENT_KEY);
-        return $cached !== false ? (string) $cached : null;
-    }
+	// -------------------------------------------------------------------------
+	// llms-full.txt corpus cache
+	// -------------------------------------------------------------------------
 
-    /**
-     * Cache the llms-full.txt corpus.
-     */
-    public function setFullContent(string $content): void
-    {
-        set_transient(self::FULL_CONTENT_KEY, $content, $this->getDuration());
-    }
+	/**
+	 * Get cached llms-full.txt corpus.
+	 */
+	public function getFullContent(): ?string {
+		$cached = get_transient( self::FULL_CONTENT_KEY );
+		return $cached !== false ? (string) $cached : null;
+	}
 
-    // -------------------------------------------------------------------------
-    // Global invalidation
-    // -------------------------------------------------------------------------
+	/**
+	 * Cache the llms-full.txt corpus.
+	 */
+	public function setFullContent( string $content ): void {
+		set_transient( self::FULL_CONTENT_KEY, $content, $this->getDuration() );
+	}
 
-    /**
-     * Invalidate all llms.txt-related caches (index + full corpus).
-     *
-     * Per-post caches are invalidated separately via invalidatePost().
-     */
-    public function invalidate(): void
-    {
-        delete_transient(self::CACHE_KEY);
-        delete_transient(self::FULL_CACHE_KEY);
-        delete_transient(self::FULL_CONTENT_KEY);
+	// -------------------------------------------------------------------------
+	// Global invalidation
+	// -------------------------------------------------------------------------
 
-        /**
-         * Fires after llms.txt cache is invalidated.
-         *
-         * @since 1.0.0
-         */
-        do_action('llms_txt_cache_invalidated');
-    }
+	/**
+	 * Invalidate all llms.txt-related caches (index + full corpus).
+	 *
+	 * Per-post caches are invalidated separately via invalidatePost().
+	 */
+	public function invalidate(): void {
+		delete_transient( self::CACHE_KEY );
+		delete_transient( self::FULL_CACHE_KEY );
+		delete_transient( self::FULL_CONTENT_KEY );
 
-    /**
-     * Force regeneration of cache.
-     */
-    public function forceRegenerate(): void
-    {
-        $this->invalidate();
+		/**
+		 * Fires after llms.txt cache is invalidated.
+		 *
+		 * @since 1.0.0
+		 */
+		do_action( 'llms_txt_cache_invalidated' );
+	}
 
-        /**
-         * Fires when cache regeneration is forced.
-         *
-         * @since 1.0.0
-         */
-        do_action('llms_txt_force_regenerate');
-    }
+	/**
+	 * Force regeneration of cache.
+	 */
+	public function forceRegenerate(): void {
+		$this->invalidate();
 
-    // -------------------------------------------------------------------------
-    // Helpers
-    // -------------------------------------------------------------------------
+		/**
+		 * Fires when cache regeneration is forced.
+		 *
+		 * @since 1.0.0
+		 */
+		do_action( 'llms_txt_force_regenerate' );
+	}
 
-    /**
-     * Get the configured cache duration in seconds.
-     */
-    public function getDuration(): int
-    {
-        $settings = Plugin::getSettings();
-        return (int) ($settings['cache_duration'] ?? 86400);
-    }
+	// -------------------------------------------------------------------------
+	// Helpers
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Get the configured cache duration in seconds.
+	 */
+	public function getDuration(): int {
+		$settings = Plugin::getSettings();
+		return (int) ( $settings['cache_duration'] ?? 86400 );
+	}
 }

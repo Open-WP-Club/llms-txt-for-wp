@@ -18,179 +18,175 @@ use LlmsTxt\Generator\MarkdownConverter;
  *
  * @package LlmsTxt\Output
  */
-final class LlmsFullTxtEndpoint
-{
-    public function __construct(
-        private readonly MarkdownConverter $converter,
-        private readonly TransientCache $cache
-    ) {}
+final class LlmsFullTxtEndpoint {
 
-    /**
-     * Register the /llms-full.txt rewrite rule.
-     */
-    public function registerRewriteRules(): void
-    {
-        add_rewrite_rule('^llms-full\.txt$', 'index.php?llms_full_txt=1', 'top');
-    }
+	public function __construct(
+		private readonly MarkdownConverter $converter,
+		private readonly TransientCache $cache
+	) {}
 
-    /**
-     * Handle a request for /llms-full.txt.
-     */
-    public function handleRequest(): void
-    {
-        if (!get_query_var('llms_full_txt')) {
-            return;
-        }
+	/**
+	 * Register the /llms-full.txt rewrite rule.
+	 */
+	public function registerRewriteRules(): void {
+		add_rewrite_rule( '^llms-full\.txt$', 'index.php?llms_full_txt=1', 'top' );
+	}
 
-        $settings = Plugin::getSettings();
+	/**
+	 * Handle a request for /llms-full.txt.
+	 */
+	public function handleRequest(): void {
+		if ( ! get_query_var( 'llms_full_txt' ) ) {
+			return;
+		}
 
-        if (!($settings['enabled'] ?? true)) {
-            status_header(404);
-            header('Content-Type: text/plain; charset=utf-8');
-            echo 'LLMs.txt Generator is disabled.';
-            exit;
-        }
+		$settings = Plugin::getSettings();
 
-        /**
-         * Fires before llms-full.txt is served.
-         *
-         * @since 1.3.0
-         */
-        do_action('llms_full_txt_before_serve');
+		if ( ! ( $settings['enabled'] ?? true ) ) {
+			status_header( 404 );
+			header( 'Content-Type: text/plain; charset=utf-8' );
+			echo 'LLMs.txt Generator is disabled.';
+			exit;
+		}
 
-        $content = $this->generate($settings);
+		/**
+		 * Fires before llms-full.txt is served.
+		 *
+		 * @since 1.3.0
+		 */
+		do_action( 'llms_full_txt_before_serve' );
 
-        status_header(200);
-        header('Content-Type: text/plain; charset=utf-8');
-        header('X-Robots-Tag: noindex');
-        header('Cache-Control: public, max-age=3600');
+		$content = $this->generate( $settings );
 
-        $customHeaders = apply_filters('llms_full_txt_response_headers', []);
-        foreach ($customHeaders as $name => $value) {
-            header("{$name}: {$value}");
-        }
+		status_header( 200 );
+		header( 'Content-Type: text/plain; charset=utf-8' );
+		header( 'X-Robots-Tag: noindex' );
+		header( 'Cache-Control: public, max-age=3600' );
 
-        echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain-text llms-full.txt response (Content-Type: text/plain), not HTML; HTML-escaping would corrupt it.
+		$customHeaders = apply_filters( 'llms_full_txt_response_headers', [] );
+		foreach ( $customHeaders as $name => $value ) {
+			header( "{$name}: {$value}" );
+		}
 
-        do_action('llms_full_txt_after_serve', $content);
+		echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain-text llms-full.txt response (Content-Type: text/plain), not HTML; HTML-escaping would corrupt it.
 
-        exit;
-    }
+		do_action( 'llms_full_txt_after_serve', $content );
 
-    /**
-     * Generate (or return cached) llms-full.txt content.
-     *
-     * @param array<string, mixed> $settings
-     */
-    private function generate(array $settings): string
-    {
-        $cached = $this->cache->getFullContent();
-        if ($cached !== null) {
-            return $cached;
-        }
+		exit;
+	}
 
-        $postTypes  = $settings['post_types'] ?? ['post', 'page'];
-        $limit      = (int) ($settings['posts_per_type'] ?? 100);
-        $excluded   = array_map('intval', $settings['excluded_posts'] ?? []);
-        $lang       = (string) ($settings['language'] ?? '');
+	/**
+	 * Generate (or return cached) llms-full.txt content.
+	 *
+	 * @param array<string, mixed> $settings
+	 */
+	private function generate( array $settings ): string {
+		$cached = $this->cache->getFullContent();
+		if ( $cached !== null ) {
+			return $cached;
+		}
 
-        MultilingualIntegration::switchLanguage($lang);
+		$postTypes = $settings['post_types'] ?? [ 'post', 'page' ];
+		$limit     = (int) ( $settings['posts_per_type'] ?? 100 );
+		$excluded  = array_map( 'intval', $settings['excluded_posts'] ?? [] );
+		$lang      = (string) ( $settings['language'] ?? '' );
 
-        $sections = [];
-        $queryBase = [
-            'post_status'             => 'publish',
-            // Password-protected posts are not public: leave them out.
-            'has_password'            => false,
-            'posts_per_page'          => $limit,
-            'orderby'                 => 'date',
-            'order'                   => 'DESC',
-            'no_found_rows'           => true,
-            'update_post_term_cache'  => false,
-        ];
+		MultilingualIntegration::switchLanguage( $lang );
 
-        if (!empty($excluded)) {
-            $queryBase['post__not_in'] = $excluded;
-        }
+		$sections  = [];
+		$queryBase = [
+			'post_status'            => 'publish',
+			// Password-protected posts are not public: leave them out.
+			'has_password'           => false,
+			'posts_per_page'         => $limit,
+			'orderby'                => 'date',
+			'order'                  => 'DESC',
+			'no_found_rows'          => true,
+			'update_post_term_cache' => false,
+		];
 
-        foreach ($postTypes as $postType) {
-            $queryArgs = array_merge($queryBase, ['post_type' => $postType]);
-            $queryArgs = MultilingualIntegration::applyToQueryArgs($queryArgs, $lang);
-            $posts     = get_posts($queryArgs);
+		if ( ! empty( $excluded ) ) {
+			$queryBase['post__not_in'] = $excluded;
+		}
 
-            foreach ($posts as $post) {
-                $md = $this->renderPost($post, $settings);
-                if (!empty($md)) {
-                    $sections[] = $md;
-                }
-            }
-        }
+		foreach ( $postTypes as $postType ) {
+			$queryArgs = array_merge( $queryBase, [ 'post_type' => $postType ] );
+			$queryArgs = MultilingualIntegration::applyToQueryArgs( $queryArgs, $lang );
+			$posts     = get_posts( $queryArgs );
 
-        MultilingualIntegration::restoreLanguage();
+			foreach ( $posts as $post ) {
+				$md = $this->renderPost( $post, $settings );
+				if ( ! empty( $md ) ) {
+					$sections[] = $md;
+				}
+			}
+		}
 
-        $content = implode("\n\n---\n\n", $sections);
+		MultilingualIntegration::restoreLanguage();
 
-        /**
-         * Filter the complete llms-full.txt output.
-         *
-         * @since 1.3.0
-         *
-         * @param string               $content  The assembled content.
-         * @param array<string, mixed> $settings Plugin settings.
-         */
-        $content = apply_filters('llms_full_txt_content', $content, $settings);
+		$content = implode( "\n\n---\n\n", $sections );
 
-        $this->cache->setFullContent($content);
+		/**
+		 * Filter the complete llms-full.txt output.
+		 *
+		 * @since 1.3.0
+		 *
+		 * @param string               $content  The assembled content.
+		 * @param array<string, mixed> $settings Plugin settings.
+		 */
+		$content = apply_filters( 'llms_full_txt_content', $content, $settings );
 
-        return $content;
-    }
+		$this->cache->setFullContent( $content );
 
-    /**
-     * Render a single post as Markdown with metadata header.
-     *
-     * @param array<string, mixed> $settings
-     */
-    private function renderPost(\WP_Post $post, array $settings): string
-    {
-        $parts = [];
+		return $content;
+	}
 
-        $parts[] = '# ' . get_the_title($post);
-        $parts[] = '';
+	/**
+	 * Render a single post as Markdown with metadata header.
+	 *
+	 * @param array<string, mixed> $settings
+	 */
+	private function renderPost( \WP_Post $post, array $settings ): string {
+		$parts = [];
 
-        // Metadata
-        $meta = [];
-        if ($settings['include_date'] ?? true) {
-            $meta[] = '**Published:** ' . get_the_date('Y-m-d', $post);
-        }
-        if ($settings['include_author'] ?? true) {
-            $author = get_the_author_meta('display_name', $post->post_author);
-            if (!empty($author)) {
-                $meta[] = "**Author:** {$author}";
-            }
-        }
-        $meta[] = '**URL:** ' . (get_permalink($post) ?: '');
+		$parts[] = '# ' . get_the_title( $post );
+		$parts[] = '';
 
-        if (!empty($meta)) {
-            $parts[] = implode("  \n", $meta);
-            $parts[] = '';
-        }
+		// Metadata
+		$meta = [];
+		if ( $settings['include_date'] ?? true ) {
+			$meta[] = '**Published:** ' . get_the_date( 'Y-m-d', $post );
+		}
+		if ( $settings['include_author'] ?? true ) {
+			$author = get_the_author_meta( 'display_name', $post->post_author );
+			if ( ! empty( $author ) ) {
+				$meta[] = "**Author:** {$author}";
+			}
+		}
+		$meta[] = '**URL:** ' . ( get_permalink( $post ) ?: '' );
 
-        // Content
-        $originalPost        = $GLOBALS['post'] ?? null;
-        $GLOBALS['post']     = $post;
-        setup_postdata($post);
+		if ( ! empty( $meta ) ) {
+			$parts[] = implode( "  \n", $meta );
+			$parts[] = '';
+		}
 
-        $html    = apply_filters('the_content', $post->post_content);
-        $content = $this->converter->convert($html);
+		// Content
+		$originalPost    = $GLOBALS['post'] ?? null;
+		$GLOBALS['post'] = $post;
+		setup_postdata( $post );
 
-        if ($originalPost instanceof \WP_Post) {
-            $GLOBALS['post'] = $originalPost;
-            setup_postdata($originalPost);
-        } else {
-            wp_reset_postdata();
-        }
+		$html    = apply_filters( 'the_content', $post->post_content );
+		$content = $this->converter->convert( $html );
 
-        $parts[] = $content;
+		if ( $originalPost instanceof \WP_Post ) {
+			$GLOBALS['post'] = $originalPost;
+			setup_postdata( $originalPost );
+		} else {
+			wp_reset_postdata();
+		}
 
-        return implode("\n", $parts);
-    }
+		$parts[] = $content;
+
+		return implode( "\n", $parts );
+	}
 }

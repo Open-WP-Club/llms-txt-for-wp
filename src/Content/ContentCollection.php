@@ -17,179 +17,167 @@ use Traversable;
  * @package LlmsTxt\Content
  * @implements IteratorAggregate<string, ContentItem[]>
  */
-final class ContentCollection implements Countable, IteratorAggregate
-{
-    /**
-     * @var array<string, ContentItem[]> Sections with their items.
-     */
-    private array $sections = [];
+final class ContentCollection implements Countable, IteratorAggregate {
 
-    /**
-     * @var ContentItem[] Optional items (can be skipped for shorter context).
-     */
-    private array $optionalItems = [];
+	/**
+	 * @var array<string, ContentItem[]> Sections with their items.
+	 */
+	private array $sections = [];
 
-    /**
-     * Add a section to the collection.
-     *
-     * @param string        $name  Section name (used as H2 heading).
-     * @param ContentItem[] $items Items in this section.
-     */
-    public function addSection(string $name, array $items): void
-    {
-        if (empty($items)) {
-            return;
-        }
+	/**
+	 * @var ContentItem[] Optional items (can be skipped for shorter context).
+	 */
+	private array $optionalItems = [];
 
-        $this->sections[$name] = $items;
-    }
+	/**
+	 * Add a section to the collection.
+	 *
+	 * @param string        $name  Section name (used as H2 heading).
+	 * @param ContentItem[] $items Items in this section.
+	 */
+	public function addSection( string $name, array $items ): void {
+		if ( empty( $items ) ) {
+			return;
+		}
 
-    /**
-     * Get a section by name.
-     *
-     * @param string $name Section name.
-     * @return ContentItem[]|null Items or null if section doesn't exist.
-     */
-    public function getSection(string $name): ?array
-    {
-        return $this->sections[$name] ?? null;
-    }
+		$this->sections[ $name ] = $items;
+	}
 
-    /**
-     * Check if a section exists.
-     *
-     * @param string $name Section name.
-     * @return bool True if section exists.
-     */
-    public function hasSection(string $name): bool
-    {
-        return isset($this->sections[$name]);
-    }
+	/**
+	 * Get a section by name.
+	 *
+	 * @param string $name Section name.
+	 * @return ContentItem[]|null Items or null if section doesn't exist.
+	 */
+	public function getSection( string $name ): ?array {
+		return $this->sections[ $name ] ?? null;
+	}
 
-    /**
-     * Remove a section.
-     *
-     * @param string $name Section name.
-     */
-    public function removeSection(string $name): void
-    {
-        unset($this->sections[$name]);
-    }
+	/**
+	 * Check if a section exists.
+	 *
+	 * @param string $name Section name.
+	 * @return bool True if section exists.
+	 */
+	public function hasSection( string $name ): bool {
+		return isset( $this->sections[ $name ] );
+	}
 
-    /**
-     * Get all sections.
-     *
-     * @return array<string, ContentItem[]>
-     */
-    public function getSections(): array
-    {
-        return $this->sections;
-    }
+	/**
+	 * Remove a section.
+	 *
+	 * @param string $name Section name.
+	 */
+	public function removeSection( string $name ): void {
+		unset( $this->sections[ $name ] );
+	}
 
-    /**
-     * Add optional items (for the "Optional" section).
-     *
-     * @param ContentItem[] $items Optional items.
-     */
-    public function addOptionalItems(array $items): void
-    {
-        $this->optionalItems = array_merge($this->optionalItems, $items);
-    }
+	/**
+	 * Get all sections.
+	 *
+	 * @return array<string, ContentItem[]>
+	 */
+	public function getSections(): array {
+		return $this->sections;
+	}
 
-    /**
-     * Get optional items.
-     *
-     * @return ContentItem[]
-     */
-    public function getOptionalItems(): array
-    {
-        return $this->optionalItems;
-    }
+	/**
+	 * Add optional items (for the "Optional" section).
+	 *
+	 * @param ContentItem[] $items Optional items.
+	 */
+	public function addOptionalItems( array $items ): void {
+		$this->optionalItems = array_merge( $this->optionalItems, $items );
+	}
 
-    /**
-     * Count total items across all sections.
-     *
-     * @return int Total item count.
-     */
-    public function count(): int
-    {
-        $count = count($this->optionalItems);
+	/**
+	 * Get optional items.
+	 *
+	 * @return ContentItem[]
+	 */
+	public function getOptionalItems(): array {
+		return $this->optionalItems;
+	}
 
-        foreach ($this->sections as $items) {
-            $count += count($items);
-        }
+	/**
+	 * Count total items across all sections.
+	 *
+	 * @return int Total item count.
+	 */
+	public function count(): int {
+		$count = count( $this->optionalItems );
 
-        return $count;
-    }
+		foreach ( $this->sections as $items ) {
+			$count += count( $items );
+		}
 
-    /**
-     * Count sections.
-     *
-     * @return int Section count.
-     */
-    public function countSections(): int
-    {
-        $count = count($this->sections);
+		return $count;
+	}
 
-        if (!empty($this->optionalItems)) {
-            $count++;
-        }
+	/**
+	 * Count sections.
+	 *
+	 * @return int Section count.
+	 */
+	public function countSections(): int {
+		$count = count( $this->sections );
 
-        return $count;
-    }
+		if ( ! empty( $this->optionalItems ) ) {
+			++$count;
+		}
 
-    /**
-     * Check if collection is empty.
-     *
-     * @return bool True if no items in any section.
-     */
-    public function isEmpty(): bool
-    {
-        return $this->count() === 0;
-    }
+		return $count;
+	}
 
-    /**
-     * Get iterator for sections.
-     *
-     * @return Traversable<string, ContentItem[]>
-     */
-    public function getIterator(): Traversable
-    {
-        return new ArrayIterator($this->sections);
-    }
+	/**
+	 * Check if collection is empty.
+	 *
+	 * @return bool True if no items in any section.
+	 */
+	public function isEmpty(): bool {
+		return $this->count() === 0;
+	}
 
-    /**
-     * Convert collection to llms.txt format.
-     *
-     * @return string Formatted content for llms.txt.
-     */
-    public function toMarkdown(): string
-    {
-        $lines = [];
+	/**
+	 * Get iterator for sections.
+	 *
+	 * @return Traversable<string, ContentItem[]>
+	 */
+	public function getIterator(): Traversable {
+		return new ArrayIterator( $this->sections );
+	}
 
-        foreach ($this->sections as $name => $items) {
-            $lines[] = "## {$name}";
-            $lines[] = '';
+	/**
+	 * Convert collection to llms.txt format.
+	 *
+	 * @return string Formatted content for llms.txt.
+	 */
+	public function toMarkdown(): string {
+		$lines = [];
 
-            foreach ($items as $item) {
-                $lines[] = $item->toLine();
-            }
+		foreach ( $this->sections as $name => $items ) {
+			$lines[] = "## {$name}";
+			$lines[] = '';
 
-            $lines[] = '';
-        }
+			foreach ( $items as $item ) {
+				$lines[] = $item->toLine();
+			}
 
-        // Add optional section if there are optional items.
-        if (!empty($this->optionalItems)) {
-            $lines[] = '## Optional';
-            $lines[] = '';
+			$lines[] = '';
+		}
 
-            foreach ($this->optionalItems as $item) {
-                $lines[] = $item->toLine();
-            }
+		// Add optional section if there are optional items.
+		if ( ! empty( $this->optionalItems ) ) {
+			$lines[] = '## Optional';
+			$lines[] = '';
 
-            $lines[] = '';
-        }
+			foreach ( $this->optionalItems as $item ) {
+				$lines[] = $item->toLine();
+			}
 
-        return implode("\n", $lines);
-    }
+			$lines[] = '';
+		}
+
+		return implode( "\n", $lines );
+	}
 }

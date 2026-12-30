@@ -1,1 +1,6 @@
 /vendor
+.DS_Store
+coverage/
+.phpunit.cache/
+.phpunit.result.cache
+node_modules/

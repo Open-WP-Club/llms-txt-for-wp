@@ -25,18 +25,18 @@ namespace LlmsTxt;
 use LlmsTxt\Core\Plugin;
 
 // Prevent direct access.
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || exit;
 
 // Plugin constants.
-define('LLMS_TXT_VERSION', '1.4.0');
-define('LLMS_TXT_FILE', __FILE__);
-define('LLMS_TXT_PATH', plugin_dir_path(__FILE__));
-define('LLMS_TXT_URL', plugin_dir_url(__FILE__));
-define('LLMS_TXT_BASENAME', plugin_basename(__FILE__));
+define( 'LLMS_TXT_VERSION', '1.4.0' );
+define( 'LLMS_TXT_FILE', __FILE__ );
+define( 'LLMS_TXT_PATH', plugin_dir_path( __FILE__ ) );
+define( 'LLMS_TXT_URL', plugin_dir_url( __FILE__ ) );
+define( 'LLMS_TXT_BASENAME', plugin_basename( __FILE__ ) );
 
 // Autoloader.
-if (file_exists(LLMS_TXT_PATH . 'vendor/autoload.php')) {
-    require_once LLMS_TXT_PATH . 'vendor/autoload.php';
+if ( file_exists( LLMS_TXT_PATH . 'vendor/autoload.php' ) ) {
+	require_once LLMS_TXT_PATH . 'vendor/autoload.php';
 }
 
 /**
@@ -44,60 +44,74 @@ if (file_exists(LLMS_TXT_PATH . 'vendor/autoload.php')) {
  *
  * @return Plugin
  */
-function llms_txt(): Plugin
-{
-    static $plugin = null;
+function llms_txt(): Plugin {
+	static $plugin = null;
 
-    if ($plugin === null) {
-        $plugin = new Plugin();
-    }
+	if ( $plugin === null ) {
+		$plugin = new Plugin();
+	}
 
-    return $plugin;
+	return $plugin;
 }
 
 // Boot the plugin.
-add_action('plugins_loaded', static function (): void {
-    // Check PHP version.
-    if (version_compare(PHP_VERSION, '8.2', '<')) {
-        add_action('admin_notices', static function (): void {
-            printf(
-                '<div class="notice notice-error"><p>%s</p></div>',
-                esc_html__(
-                    'LLMs.txt Generator requires PHP 8.2 or higher. Please upgrade your PHP version.',
-                    'llms-txt-generator'
-                )
-            );
-        });
-        return;
-    }
+add_action(
+	'plugins_loaded',
+	static function (): void {
+		// Check PHP version.
+		if ( version_compare( PHP_VERSION, '8.2', '<' ) ) {
+			add_action(
+				'admin_notices',
+				static function (): void {
+					printf(
+						'<div class="notice notice-error"><p>%s</p></div>',
+						esc_html__(
+							'LLMs.txt Generator requires PHP 8.2 or higher. Please upgrade your PHP version.',
+							'llms-txt-generator'
+						)
+					);
+				}
+			);
+			return;
+		}
 
-    // Check if autoloader exists.
-    if (!file_exists(LLMS_TXT_PATH . 'vendor/autoload.php')) {
-        add_action('admin_notices', static function (): void {
-            printf(
-                '<div class="notice notice-error"><p>%s</p></div>',
-                esc_html__(
-                    'LLMs.txt Generator requires Composer dependencies. Please run "composer install" in the plugin directory.',
-                    'llms-txt-generator'
-                )
-            );
-        });
-        return;
-    }
+		// Check if autoloader exists.
+		if ( ! file_exists( LLMS_TXT_PATH . 'vendor/autoload.php' ) ) {
+			add_action(
+				'admin_notices',
+				static function (): void {
+					printf(
+						'<div class="notice notice-error"><p>%s</p></div>',
+						esc_html__(
+							'LLMs.txt Generator requires Composer dependencies. Please run "composer install" in the plugin directory.',
+							'llms-txt-generator'
+						)
+					);
+				}
+			);
+			return;
+		}
 
-    llms_txt()->boot();
-});
+		llms_txt()->boot();
+	}
+);
 
 // Activation hook.
-register_activation_hook(__FILE__, static function (): void {
-    if (class_exists(Plugin::class)) {
-        Plugin::activate();
-    }
-});
+register_activation_hook(
+	__FILE__,
+	static function (): void {
+		if ( class_exists( Plugin::class ) ) {
+			Plugin::activate();
+		}
+	}
+);
 
 // Deactivation hook.
-register_deactivation_hook(__FILE__, static function (): void {
-    if (class_exists(Plugin::class)) {
-        Plugin::deactivate();
-    }
-});
+register_deactivation_hook(
+	__FILE__,
+	static function (): void {
+		if ( class_exists( Plugin::class ) ) {
+			Plugin::deactivate();
+		}
+	}
+);
