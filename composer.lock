@@ -248,16 +248,16 @@
         },
         {
             "name": "openwpclub/dev-tools",
-            "version": "v1.2.1",
+            "version": "v1.3.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Open-WP-Club/dev-tools",
-                "reference": "916778ec25b442ebbbdf3675d66a23217222ac30"
+                "reference": "cd133c4dd0249361104b2734b8e4edd2ce60a7f1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Open-WP-Club/dev-tools/zipball/916778ec25b442ebbbdf3675d66a23217222ac30",
-                "reference": "916778ec25b442ebbbdf3675d66a23217222ac30",
+                "url": "https://api.github.com/repos/Open-WP-Club/dev-tools/zipball/cd133c4dd0249361104b2734b8e4edd2ce60a7f1",
+                "reference": "cd133c4dd0249361104b2734b8e4edd2ce60a7f1",
                 "shasum": ""
             },
             "require": {
@@ -297,7 +297,7 @@
                 "phpstan",
                 "wordpress"
             ],
-            "time": "2026-12-30T07:02:03+00:00"
+            "time": "2026-12-30T10:32:19+00:00"
         },
         {
             "name": "php-stubs/wordpress-stubs",
