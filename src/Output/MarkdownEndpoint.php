@@ -38,13 +38,16 @@ final class MarkdownEndpoint {
 	 * Handle Markdown requests.
 	 */
 	public function handleRequest(): void {
-		$requestUri = $_SERVER['REQUEST_URI'] ?? '';
+		// Not sanitize_text_field(): it strips %xx octets and would break
+		// non-ASCII slugs. The URI is only matched against a pattern and
+		// parsed with parse_url() to find a post; it is never printed.
+		$requestUri = wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		// Check for .md extension in URL
 		$isMdRequest = (bool) preg_match( '/\.md(\?.*)?$/', $requestUri );
 
 		// Check for Accept header
-		$acceptHeader    = $_SERVER['HTTP_ACCEPT'] ?? '';
+		$acceptHeader    = sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT'] ?? '' ) );
 		$isAcceptRequest = str_contains( $acceptHeader, self::ACCEPT_HEADER );
 
 		if ( ! $isMdRequest && ! $isAcceptRequest ) {
