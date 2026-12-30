@@ -25,363 +25,347 @@ namespace LlmsTxt\Content;
  *
  * @package LlmsTxt\Content
  */
-final class PageBuilderIntegration
-{
-    // -------------------------------------------------------------------------
-    // Unified entry point
-    // -------------------------------------------------------------------------
+final class PageBuilderIntegration {
 
-    /**
-     * Try to extract plain text from any known page builder.
-     *
-     * Returns null when the post uses no supported builder whose content is
-     * stored outside of post_content, so the caller should fall through to
-     * the standard processContent() path.
-     */
-    public static function extractPageBuilderText(\WP_Post $post): ?string
-    {
-        if (self::isElementorPost($post)) {
-            return self::extractElementorText($post);
-        }
+	// -------------------------------------------------------------------------
+	// Unified entry point
+	// -------------------------------------------------------------------------
 
-        if (self::isBricksPost($post)) {
-            return self::extractBricksText($post);
-        }
+	/**
+	 * Try to extract plain text from any known page builder.
+	 *
+	 * Returns null when the post uses no supported builder whose content is
+	 * stored outside of post_content, so the caller should fall through to
+	 * the standard processContent() path.
+	 */
+	public static function extractPageBuilderText( \WP_Post $post ): ?string {
+		if ( self::isElementorPost( $post ) ) {
+			return self::extractElementorText( $post );
+		}
 
-        if (self::isOxygenPost($post)) {
-            return self::extractOxygenText($post);
-        }
+		if ( self::isBricksPost( $post ) ) {
+			return self::extractBricksText( $post );
+		}
 
-        if (self::isThrivePost($post)) {
-            return self::extractThriveText($post);
-        }
+		if ( self::isOxygenPost( $post ) ) {
+			return self::extractOxygenText( $post );
+		}
 
-        if (self::isSiteOriginPost($post)) {
-            return self::extractSiteOriginText($post);
-        }
+		if ( self::isThrivePost( $post ) ) {
+			return self::extractThriveText( $post );
+		}
 
-        return null;
-    }
+		if ( self::isSiteOriginPost( $post ) ) {
+			return self::extractSiteOriginText( $post );
+		}
 
-    // -------------------------------------------------------------------------
-    // Elementor
-    // -------------------------------------------------------------------------
+		return null;
+	}
 
-    public static function isElementorPost(\WP_Post $post): bool
-    {
-        return defined('ELEMENTOR_VERSION')
-            && get_post_meta($post->ID, '_elementor_edit_mode', true) === 'builder';
-    }
+	// -------------------------------------------------------------------------
+	// Elementor
+	// -------------------------------------------------------------------------
 
-    /**
-     * Extract plain text from Elementor's JSON widget tree.
-     */
-    public static function extractElementorText(\WP_Post $post): ?string
-    {
-        $raw = get_post_meta($post->ID, '_elementor_data', true);
-        if (empty($raw) || !is_string($raw)) {
-            return null;
-        }
+	public static function isElementorPost( \WP_Post $post ): bool {
+		return defined( 'ELEMENTOR_VERSION' )
+			&& get_post_meta( $post->ID, '_elementor_edit_mode', true ) === 'builder';
+	}
 
-        $elements = json_decode($raw, true);
-        if (!is_array($elements)) {
-            return null;
-        }
+	/**
+	 * Extract plain text from Elementor's JSON widget tree.
+	 */
+	public static function extractElementorText( \WP_Post $post ): ?string {
+		$raw = get_post_meta( $post->ID, '_elementor_data', true );
+		if ( empty( $raw ) || ! is_string( $raw ) ) {
+			return null;
+		}
 
-        $text = self::collectElementorText($elements);
-        return self::normalise($text);
-    }
+		$elements = json_decode( $raw, true );
+		if ( ! is_array( $elements ) ) {
+			return null;
+		}
 
-    private static function collectElementorText(array $elements): string
-    {
-        $parts = [];
+		$text = self::collectElementorText( $elements );
+		return self::normalise( $text );
+	}
 
-        foreach ($elements as $element) {
-            if (!is_array($element)) {
-                continue;
-            }
+	private static function collectElementorText( array $elements ): string {
+		$parts = [];
 
-            $settings   = is_array($element['settings'] ?? null) ? $element['settings'] : [];
-            $widgetType = (string) ($element['widgetType'] ?? '');
+		foreach ( $elements as $element ) {
+			if ( ! is_array( $element ) ) {
+				continue;
+			}
 
-            if (($element['elType'] ?? '') === 'widget') {
-                switch ($widgetType) {
-                    case 'text-editor':
-                        if (!empty($settings['editor'])) {
-                            $parts[] = wp_strip_all_tags((string) $settings['editor']);
-                        }
-                        break;
+			$settings   = is_array( $element['settings'] ?? null ) ? $element['settings'] : [];
+			$widgetType = (string) ( $element['widgetType'] ?? '' );
 
-                    case 'heading':
-                        if (!empty($settings['title'])) {
-                            $parts[] = wp_strip_all_tags((string) $settings['title']);
-                        }
-                        break;
+			if ( ( $element['elType'] ?? '' ) === 'widget' ) {
+				switch ( $widgetType ) {
+					case 'text-editor':
+						if ( ! empty( $settings['editor'] ) ) {
+							$parts[] = wp_strip_all_tags( (string) $settings['editor'] );
+						}
+						break;
 
-                    case 'image-box':
-                    case 'icon-box':
-                        foreach (['title_text', 'description_text'] as $key) {
-                            if (!empty($settings[$key])) {
-                                $parts[] = wp_strip_all_tags((string) $settings[$key]);
-                            }
-                        }
-                        break;
+					case 'heading':
+						if ( ! empty( $settings['title'] ) ) {
+							$parts[] = wp_strip_all_tags( (string) $settings['title'] );
+						}
+						break;
 
-                    case 'accordion':
-                    case 'toggle':
-                        foreach ($settings['tabs'] ?? [] as $tab) {
-                            if (!empty($tab['tab_title'])) {
-                                $parts[] = wp_strip_all_tags((string) $tab['tab_title']);
-                            }
-                            if (!empty($tab['tab_content'])) {
-                                $parts[] = wp_strip_all_tags((string) $tab['tab_content']);
-                            }
-                        }
-                        break;
+					case 'image-box':
+					case 'icon-box':
+						foreach ( [ 'title_text', 'description_text' ] as $key ) {
+							if ( ! empty( $settings[ $key ] ) ) {
+								$parts[] = wp_strip_all_tags( (string) $settings[ $key ] );
+							}
+						}
+						break;
 
-                    default:
-                        // Generic fallback: pick string values longer than 15 chars.
-                        foreach ($settings as $key => $value) {
-                            if (
-                                is_string($value)
-                                && !str_starts_with((string) $key, '_')
-                                && mb_strlen(wp_strip_all_tags($value)) > 15
-                            ) {
-                                $parts[] = wp_strip_all_tags($value);
-                            }
-                        }
-                }
-            }
+					case 'accordion':
+					case 'toggle':
+						foreach ( $settings['tabs'] ?? [] as $tab ) {
+							if ( ! empty( $tab['tab_title'] ) ) {
+								$parts[] = wp_strip_all_tags( (string) $tab['tab_title'] );
+							}
+							if ( ! empty( $tab['tab_content'] ) ) {
+								$parts[] = wp_strip_all_tags( (string) $tab['tab_content'] );
+							}
+						}
+						break;
 
-            if (!empty($element['elements']) && is_array($element['elements'])) {
-                $nested = self::collectElementorText($element['elements']);
-                if (!empty($nested)) {
-                    $parts[] = $nested;
-                }
-            }
-        }
+					default:
+						// Generic fallback: pick string values longer than 15 chars.
+						foreach ( $settings as $key => $value ) {
+							if (
+								is_string( $value )
+								&& ! str_starts_with( (string) $key, '_' )
+								&& mb_strlen( wp_strip_all_tags( $value ) ) > 15
+							) {
+								$parts[] = wp_strip_all_tags( $value );
+							}
+						}
+				}
+			}
 
-        return implode(' ', array_filter($parts));
-    }
+			if ( ! empty( $element['elements'] ) && is_array( $element['elements'] ) ) {
+				$nested = self::collectElementorText( $element['elements'] );
+				if ( ! empty( $nested ) ) {
+					$parts[] = $nested;
+				}
+			}
+		}
 
-    // -------------------------------------------------------------------------
-    // Bricks Builder
-    // -------------------------------------------------------------------------
+		return implode( ' ', array_filter( $parts ) );
+	}
 
-    public static function isBricksPost(\WP_Post $post): bool
-    {
-        return defined('BRICKS_VERSION')
-            && !empty(get_post_meta($post->ID, '_bricks_page_content_2', true));
-    }
+	// -------------------------------------------------------------------------
+	// Bricks Builder
+	// -------------------------------------------------------------------------
 
-    /**
-     * Extract plain text from Bricks Builder's JSON element tree.
-     *
-     * Meta key: _bricks_page_content_2
-     * Structure: flat array of elements, each with type/settings/children.
-     */
-    public static function extractBricksText(\WP_Post $post): ?string
-    {
-        $raw = get_post_meta($post->ID, '_bricks_page_content_2', true);
-        if (empty($raw)) {
-            return null;
-        }
+	public static function isBricksPost( \WP_Post $post ): bool {
+		return defined( 'BRICKS_VERSION' )
+			&& ! empty( get_post_meta( $post->ID, '_bricks_page_content_2', true ) );
+	}
 
-        $elements = is_string($raw) ? json_decode($raw, true) : $raw;
-        if (!is_array($elements)) {
-            return null;
-        }
+	/**
+	 * Extract plain text from Bricks Builder's JSON element tree.
+	 *
+	 * Meta key: _bricks_page_content_2
+	 * Structure: flat array of elements, each with type/settings/children.
+	 */
+	public static function extractBricksText( \WP_Post $post ): ?string {
+		$raw = get_post_meta( $post->ID, '_bricks_page_content_2', true );
+		if ( empty( $raw ) ) {
+			return null;
+		}
 
-        return self::normalise(self::collectBricksText($elements));
-    }
+		$elements = is_string( $raw ) ? json_decode( $raw, true ) : $raw;
+		if ( ! is_array( $elements ) ) {
+			return null;
+		}
 
-    private static function collectBricksText(array $elements): string
-    {
-        $parts = [];
-        $textFields = ['text', 'content', 'heading', 'caption', 'description', 'label', 'title'];
+		return self::normalise( self::collectBricksText( $elements ) );
+	}
 
-        foreach ($elements as $element) {
-            if (!is_array($element)) {
-                continue;
-            }
+	private static function collectBricksText( array $elements ): string {
+		$parts      = [];
+		$textFields = [ 'text', 'content', 'heading', 'caption', 'description', 'label', 'title' ];
 
-            $settings = is_array($element['settings'] ?? null) ? $element['settings'] : [];
+		foreach ( $elements as $element ) {
+			if ( ! is_array( $element ) ) {
+				continue;
+			}
 
-            foreach ($textFields as $field) {
-                if (!empty($settings[$field]) && is_string($settings[$field])) {
-                    $clean = wp_strip_all_tags($settings[$field]);
-                    if (mb_strlen($clean) > 5) {
-                        $parts[] = $clean;
-                    }
-                }
-            }
+			$settings = is_array( $element['settings'] ?? null ) ? $element['settings'] : [];
 
-            // Bricks nests children inside each element.
-            if (!empty($element['children']) && is_array($element['children'])) {
-                $nested = self::collectBricksText($element['children']);
-                if (!empty($nested)) {
-                    $parts[] = $nested;
-                }
-            }
-        }
+			foreach ( $textFields as $field ) {
+				if ( ! empty( $settings[ $field ] ) && is_string( $settings[ $field ] ) ) {
+					$clean = wp_strip_all_tags( $settings[ $field ] );
+					if ( mb_strlen( $clean ) > 5 ) {
+						$parts[] = $clean;
+					}
+				}
+			}
 
-        return implode(' ', array_filter($parts));
-    }
+			// Bricks nests children inside each element.
+			if ( ! empty( $element['children'] ) && is_array( $element['children'] ) ) {
+				$nested = self::collectBricksText( $element['children'] );
+				if ( ! empty( $nested ) ) {
+					$parts[] = $nested;
+				}
+			}
+		}
 
-    // -------------------------------------------------------------------------
-    // Oxygen Builder
-    // -------------------------------------------------------------------------
+		return implode( ' ', array_filter( $parts ) );
+	}
 
-    public static function isOxygenPost(\WP_Post $post): bool
-    {
-        // Oxygen stores its layout in ct_builder_shortcodes (all versions).
-        return !empty(get_post_meta($post->ID, 'ct_builder_shortcodes', true));
-    }
+	// -------------------------------------------------------------------------
+	// Oxygen Builder
+	// -------------------------------------------------------------------------
 
-    /**
-     * Extract plain text from Oxygen Builder's shortcode-wrapped HTML.
-     *
-     * Meta key: ct_builder_shortcodes
-     * Format: Oxygen shortcodes wrapping raw HTML content, e.g.
-     *   [ct_section id="1"][ct_div][ct_text]<p>Hello</p>[/ct_text][/ct_div][/ct_section]
-     */
-    public static function extractOxygenText(\WP_Post $post): ?string
-    {
-        $shortcodes = get_post_meta($post->ID, 'ct_builder_shortcodes', true);
-        if (empty($shortcodes) || !is_string($shortcodes)) {
-            return null;
-        }
+	public static function isOxygenPost( \WP_Post $post ): bool {
+		// Oxygen stores its layout in ct_builder_shortcodes (all versions).
+		return ! empty( get_post_meta( $post->ID, 'ct_builder_shortcodes', true ) );
+	}
 
-        // Strip [shortcode] tags while keeping the HTML content inside them.
-        $html = preg_replace('/\[\/?\w[\w-]*(?:\s[^\]]*?)?\]/', '', $shortcodes) ?? $shortcodes;
-        $text = wp_strip_all_tags($html);
+	/**
+	 * Extract plain text from Oxygen Builder's shortcode-wrapped HTML.
+	 *
+	 * Meta key: ct_builder_shortcodes
+	 * Format: Oxygen shortcodes wrapping raw HTML content, e.g.
+	 *   [ct_section id="1"][ct_div][ct_text]<p>Hello</p>[/ct_text][/ct_div][/ct_section]
+	 */
+	public static function extractOxygenText( \WP_Post $post ): ?string {
+		$shortcodes = get_post_meta( $post->ID, 'ct_builder_shortcodes', true );
+		if ( empty( $shortcodes ) || ! is_string( $shortcodes ) ) {
+			return null;
+		}
 
-        return self::normalise($text);
-    }
+		// Strip [shortcode] tags while keeping the HTML content inside them.
+		$html = preg_replace( '/\[\/?\w[\w-]*(?:\s[^\]]*?)?\]/', '', $shortcodes ) ?? $shortcodes;
+		$text = wp_strip_all_tags( $html );
 
-    // -------------------------------------------------------------------------
-    // Thrive Architect
-    // -------------------------------------------------------------------------
+		return self::normalise( $text );
+	}
 
-    public static function isThrivePost(\WP_Post $post): bool
-    {
-        // Thrive stores processed HTML in tve_updated_post.
-        return !empty(get_post_meta($post->ID, 'tve_updated_post', true));
-    }
+	// -------------------------------------------------------------------------
+	// Thrive Architect
+	// -------------------------------------------------------------------------
 
-    /**
-     * Extract plain text from Thrive Architect.
-     *
-     * Meta key: tve_updated_post  — contains the processed HTML content.
-     */
-    public static function extractThriveText(\WP_Post $post): ?string
-    {
-        $html = get_post_meta($post->ID, 'tve_updated_post', true);
-        if (empty($html) || !is_string($html)) {
-            return null;
-        }
+	public static function isThrivePost( \WP_Post $post ): bool {
+		// Thrive stores processed HTML in tve_updated_post.
+		return ! empty( get_post_meta( $post->ID, 'tve_updated_post', true ) );
+	}
 
-        return self::normalise(wp_strip_all_tags($html));
-    }
+	/**
+	 * Extract plain text from Thrive Architect.
+	 *
+	 * Meta key: tve_updated_post  — contains the processed HTML content.
+	 */
+	public static function extractThriveText( \WP_Post $post ): ?string {
+		$html = get_post_meta( $post->ID, 'tve_updated_post', true );
+		if ( empty( $html ) || ! is_string( $html ) ) {
+			return null;
+		}
 
-    // -------------------------------------------------------------------------
-    // SiteOrigin Page Builder
-    // -------------------------------------------------------------------------
+		return self::normalise( wp_strip_all_tags( $html ) );
+	}
 
-    public static function isSiteOriginPost(\WP_Post $post): bool
-    {
-        return !empty(get_post_meta($post->ID, 'panels_data', true));
-    }
+	// -------------------------------------------------------------------------
+	// SiteOrigin Page Builder
+	// -------------------------------------------------------------------------
 
-    /**
-     * Extract plain text from SiteOrigin Page Builder.
-     *
-     * Meta key: panels_data — serialized array of rows/cells/widgets.
-     * If the SiteOrigin plugin is active we use its render API.
-     * Otherwise we fall back to a recursive string sweep of the widget data.
-     */
-    public static function extractSiteOriginText(\WP_Post $post): ?string
-    {
-        // If SiteOrigin is active, use its official render function.
-        if (function_exists('siteorigin_panels_render')) {
-            $html = siteorigin_panels_render($post->ID);
-            if (!empty($html)) {
-                return self::normalise(wp_strip_all_tags($html));
-            }
-        }
+	public static function isSiteOriginPost( \WP_Post $post ): bool {
+		return ! empty( get_post_meta( $post->ID, 'panels_data', true ) );
+	}
 
-        // Fallback: sweep the serialized panels_data for string values.
-        $panelsData = get_post_meta($post->ID, 'panels_data', true);
-        if (!is_array($panelsData)) {
-            return null;
-        }
+	/**
+	 * Extract plain text from SiteOrigin Page Builder.
+	 *
+	 * Meta key: panels_data — serialized array of rows/cells/widgets.
+	 * If the SiteOrigin plugin is active we use its render API.
+	 * Otherwise we fall back to a recursive string sweep of the widget data.
+	 */
+	public static function extractSiteOriginText( \WP_Post $post ): ?string {
+		// If SiteOrigin is active, use its official render function.
+		if ( function_exists( 'siteorigin_panels_render' ) ) {
+			$html = siteorigin_panels_render( $post->ID );
+			if ( ! empty( $html ) ) {
+				return self::normalise( wp_strip_all_tags( $html ) );
+			}
+		}
 
-        return self::normalise(self::sweepStrings($panelsData));
-    }
+		// Fallback: sweep the serialized panels_data for string values.
+		$panelsData = get_post_meta( $post->ID, 'panels_data', true );
+		if ( ! is_array( $panelsData ) ) {
+			return null;
+		}
 
-    // -------------------------------------------------------------------------
-    // Shared helpers
-    // -------------------------------------------------------------------------
+		return self::normalise( self::sweepStrings( $panelsData ) );
+	}
 
-    /**
-     * Recursively collect all string values from an array, skipping
-     * internal/numeric-only values and keys that look like class names or IDs.
-     *
-     * @param array<mixed> $data
-     */
-    private static function sweepStrings(array $data, int $depth = 0): string
-    {
-        if ($depth > 8) {
-            return '';
-        }
+	// -------------------------------------------------------------------------
+	// Shared helpers
+	// -------------------------------------------------------------------------
 
-        $parts = [];
-        $skipKeys = ['class', 'style', 'id', 'type', 'label', 'panels_info'];
+	/**
+	 * Recursively collect all string values from an array, skipping
+	 * internal/numeric-only values and keys that look like class names or IDs.
+	 *
+	 * @param array<mixed> $data
+	 */
+	private static function sweepStrings( array $data, int $depth = 0 ): string {
+		if ( $depth > 8 ) {
+			return '';
+		}
 
-        foreach ($data as $key => $value) {
-            if (is_string($key) && in_array($key, $skipKeys, true)) {
-                continue;
-            }
+		$parts    = [];
+		$skipKeys = [ 'class', 'style', 'id', 'type', 'label', 'panels_info' ];
 
-            if (is_string($value)) {
-                $clean = wp_strip_all_tags($value);
-                if (mb_strlen($clean) > 10 && !self::looksLikeCode($clean)) {
-                    $parts[] = $clean;
-                }
-            } elseif (is_array($value)) {
-                $nested = self::sweepStrings($value, $depth + 1);
-                if (!empty($nested)) {
-                    $parts[] = $nested;
-                }
-            }
-        }
+		foreach ( $data as $key => $value ) {
+			if ( is_string( $key ) && in_array( $key, $skipKeys, true ) ) {
+				continue;
+			}
 
-        return implode(' ', array_filter($parts));
-    }
+			if ( is_string( $value ) ) {
+				$clean = wp_strip_all_tags( $value );
+				if ( mb_strlen( $clean ) > 10 && ! self::looksLikeCode( $clean ) ) {
+					$parts[] = $clean;
+				}
+			} elseif ( is_array( $value ) ) {
+				$nested = self::sweepStrings( $value, $depth + 1 );
+				if ( ! empty( $nested ) ) {
+					$parts[] = $nested;
+				}
+			}
+		}
 
-    /**
-     * Heuristic: skip values that are CSS, PHP class names, or base64.
-     */
-    private static function looksLikeCode(string $value): bool
-    {
-        // Skip if it looks like a PHP class name (no spaces, has backslash or double-colon).
-        if (str_contains($value, '\\') || str_contains($value, '::')) {
-            return true;
-        }
-        // Skip if it's suspiciously long without spaces (likely base64 or serialized data).
-        if (mb_strlen($value) > 100 && !str_contains($value, ' ')) {
-            return true;
-        }
-        return false;
-    }
+		return implode( ' ', array_filter( $parts ) );
+	}
 
-    /**
-     * Normalise extracted text: collapse whitespace and return null if empty.
-     */
-    private static function normalise(string $text): ?string
-    {
-        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $text = preg_replace('/\s+/', ' ', trim($text)) ?? $text;
-        return !empty($text) ? $text : null;
-    }
+	/**
+	 * Heuristic: skip values that are CSS, PHP class names, or base64.
+	 */
+	private static function looksLikeCode( string $value ): bool {
+		// Skip if it looks like a PHP class name (no spaces, has backslash or double-colon).
+		if ( str_contains( $value, '\\' ) || str_contains( $value, '::' ) ) {
+			return true;
+		}
+		// Skip if it's suspiciously long without spaces (likely base64 or serialized data).
+		if ( mb_strlen( $value ) > 100 && ! str_contains( $value, ' ' ) ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Normalise extracted text: collapse whitespace and return null if empty.
+	 */
+	private static function normalise( string $text ): ?string {
+		$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$text = preg_replace( '/\s+/', ' ', trim( $text ) ) ?? $text;
+		return ! empty( $text ) ? $text : null;
+	}
 }

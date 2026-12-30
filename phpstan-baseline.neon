@@ -1,0 +1,217 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Function get_fields not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: src/Content/AcfIntegration.php
+
+		-
+			message: '#^Function pll_languages_list not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: src/Content/MultilingualIntegration.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<non\-falsy\-string\>\) to function array_filter does not contain falsy values, the array will always stay the same\.$#'
+			identifier: arrayFilter.same
+			count: 2
+			path: src/Content/PageBuilderIntegration.php
+
+		-
+			message: '#^Call to method get_attributes\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Call to method get_average_rating\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Call to method get_id\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Call to method get_name\(\) on an unknown class WC_Product_Attribute\.$#'
+			identifier: class.notFound
+			count: 3
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Call to method get_options\(\) on an unknown class WC_Product_Attribute\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Call to method get_price\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 2
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Call to method get_price_html\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Call to method get_review_count\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Call to method get_short_description\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Call to method get_sku\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Call to method get_stock_quantity\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Call to method is_in_stock\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Call to method is_taxonomy\(\) on an unknown class WC_Product_Attribute\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Call to method managing_stock\(\) on an unknown class WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Class WC_Product not found\.$#'
+			identifier: class.notFound
+			count: 2
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Class WC_Product_Attribute not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Function wc_attribute_label not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Function wc_get_product not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Function wc_price not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Parameter \$product of method LlmsTxt\\Content\\WooCommerceIntegration\:\:buildAttributesSection\(\) has invalid type WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Parameter \$product of method LlmsTxt\\Content\\WooCommerceIntegration\:\:formatPrice\(\) has invalid type WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Parameter \$product of method LlmsTxt\\Content\\WooCommerceIntegration\:\:formatStockStatus\(\) has invalid type WC_Product\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Content/WooCommerceIntegration.php
+
+		-
+			message: '#^Class LlmsTxt\\Core\\Plugin has an uninitialized readonly property \$aggregator\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: src/Core/Plugin.php
+
+		-
+			message: '#^Class LlmsTxt\\Core\\Plugin has an uninitialized readonly property \$cache\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: src/Core/Plugin.php
+
+		-
+			message: '#^Class LlmsTxt\\Core\\Plugin has an uninitialized readonly property \$converter\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: src/Core/Plugin.php
+
+		-
+			message: '#^Class LlmsTxt\\Core\\Plugin has an uninitialized readonly property \$generator\. Assign it in the constructor\.$#'
+			identifier: property.uninitializedReadonly
+			count: 1
+			path: src/Core/Plugin.php
+
+		-
+			message: '#^Readonly property LlmsTxt\\Core\\Plugin\:\:\$aggregator is assigned outside of the constructor\.$#'
+			identifier: property.readOnlyAssignNotInConstructor
+			count: 1
+			path: src/Core/Plugin.php
+
+		-
+			message: '#^Readonly property LlmsTxt\\Core\\Plugin\:\:\$cache is assigned outside of the constructor\.$#'
+			identifier: property.readOnlyAssignNotInConstructor
+			count: 1
+			path: src/Core/Plugin.php
+
+		-
+			message: '#^Readonly property LlmsTxt\\Core\\Plugin\:\:\$converter is assigned outside of the constructor\.$#'
+			identifier: property.readOnlyAssignNotInConstructor
+			count: 1
+			path: src/Core/Plugin.php
+
+		-
+			message: '#^Readonly property LlmsTxt\\Core\\Plugin\:\:\$generator is assigned outside of the constructor\.$#'
+			identifier: property.readOnlyAssignNotInConstructor
+			count: 1
+			path: src/Core/Plugin.php
+
+		-
+			message: '#^Parameter \#2 \$user_id of function get_the_author_meta expects int\|false, ''''\|decimal\-int\-string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Output/LlmsFullTxtEndpoint.php
+
+		-
+			message: '#^Variable \$meta in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: src/Output/LlmsFullTxtEndpoint.php
+
+		-
+			message: '#^Parameter \#2 \$user_id of function get_the_author_meta expects int\|false, ''''\|decimal\-int\-string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Output/MarkdownEndpoint.php

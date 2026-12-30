@@ -15,206 +15,199 @@ use LlmsTxt\Core\Plugin;
  *
  * @package LlmsTxt\Generator
  */
-final class LlmsTxtGenerator
-{
-    /**
-     * @param ContentAggregator $aggregator Content aggregator.
-     * @param TransientCache    $cache      Cache handler.
-     */
-    public function __construct(
-        private readonly ContentAggregator $aggregator,
-        private readonly TransientCache $cache
-    ) {}
+final class LlmsTxtGenerator {
 
-    /**
-     * Generate the complete llms.txt content.
-     *
-     * @param bool $useCache Whether to use cached content if available.
-     * @return string The complete llms.txt file content.
-     */
-    public function generate(bool $useCache = true): string
-    {
-        // Check cache first.
-        if ($useCache) {
-            $cached = $this->cache->get(full: true);
-            if ($cached !== null) {
-                return $cached;
-            }
-        }
+	/**
+	 * @param ContentAggregator $aggregator Content aggregator.
+	 * @param TransientCache    $cache      Cache handler.
+	 */
+	public function __construct(
+		private readonly ContentAggregator $aggregator,
+		private readonly TransientCache $cache
+	) {}
 
-        $settings = Plugin::getSettings();
+	/**
+	 * Generate the complete llms.txt content.
+	 *
+	 * @param bool $useCache Whether to use cached content if available.
+	 * @return string The complete llms.txt file content.
+	 */
+	public function generate( bool $useCache = true ): string {
+		// Check cache first.
+		if ( $useCache ) {
+			$cached = $this->cache->get( full: true );
+			if ( $cached !== null ) {
+				return $cached;
+			}
+		}
 
-        // Build the file.
-        $parts = [];
+		$settings = Plugin::getSettings();
 
-        // H1 Header.
-        $parts[] = $this->buildHeader($settings);
+		// Build the file.
+		$parts = [];
 
-        // Blockquote description.
-        $description = $this->buildDescription($settings);
-        if ($description !== '') {
-            $parts[] = '';
-            $parts[] = $description;
-        }
+		// H1 Header.
+		$parts[] = $this->buildHeader( $settings );
 
-        // Additional info.
-        $additionalInfo = $this->buildAdditionalInfo();
-        if ($additionalInfo !== '') {
-            $parts[] = '';
-            $parts[] = $additionalInfo;
-        }
+		// Blockquote description.
+		$description = $this->buildDescription( $settings );
+		if ( $description !== '' ) {
+			$parts[] = '';
+			$parts[] = $description;
+		}
 
-        // Content sections.
-        $collection = $this->aggregator->aggregate();
-        if (!$collection->isEmpty()) {
-            $parts[] = '';
-            $parts[] = $collection->toMarkdown();
-        }
+		// Additional info.
+		$additionalInfo = $this->buildAdditionalInfo();
+		if ( $additionalInfo !== '' ) {
+			$parts[] = '';
+			$parts[] = $additionalInfo;
+		}
 
-        $content = implode("\n", $parts);
+		// Content sections.
+		$collection = $this->aggregator->aggregate();
+		if ( ! $collection->isEmpty() ) {
+			$parts[] = '';
+			$parts[] = $collection->toMarkdown();
+		}
 
-        /**
-         * Filter the complete llms.txt content.
-         *
-         * @since 1.0.0
-         *
-         * @param string $content  The complete llms.txt content.
-         * @param array  $settings Plugin settings.
-         */
-        $content = apply_filters('llms_txt_content', $content, $settings);
+		$content = implode( "\n", $parts );
 
-        // Cache the result.
-        $this->cache->set($content, full: true);
+		/**
+		 * Filter the complete llms.txt content.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param string $content  The complete llms.txt content.
+		 * @param array  $settings Plugin settings.
+		 */
+		$content = apply_filters( 'llms_txt_content', $content, $settings );
 
-        return $content;
-    }
+		// Cache the result.
+		$this->cache->set( $content, full: true );
 
-    /**
-     * Build the H1 header.
-     *
-     * @param array $settings Plugin settings.
-     * @return string H1 header line.
-     */
-    private function buildHeader(array $settings): string
-    {
-        $customHeader = $settings['custom_header'] ?? '';
+		return $content;
+	}
 
-        if (!empty($customHeader)) {
-            $title = $customHeader;
-        } else {
-            $title = get_bloginfo('name');
-        }
+	/**
+	 * Build the H1 header.
+	 *
+	 * @param array $settings Plugin settings.
+	 * @return string H1 header line.
+	 */
+	private function buildHeader( array $settings ): string {
+		$customHeader = $settings['custom_header'] ?? '';
 
-        /**
-         * Filter the llms.txt header (H1).
-         *
-         * @since 1.0.0
-         *
-         * @param string $title    The header title.
-         * @param array  $settings Plugin settings.
-         */
-        $title = apply_filters('llms_txt_header', $title, $settings);
+		if ( ! empty( $customHeader ) ) {
+			$title = $customHeader;
+		} else {
+			$title = get_bloginfo( 'name' );
+		}
 
-        return "# {$title}";
-    }
+		/**
+		 * Filter the llms.txt header (H1).
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param string $title    The header title.
+		 * @param array  $settings Plugin settings.
+		 */
+		$title = apply_filters( 'llms_txt_header', $title, $settings );
 
-    /**
-     * Build the blockquote description.
-     *
-     * @param array $settings Plugin settings.
-     * @return string Blockquote description or empty string.
-     */
-    private function buildDescription(array $settings): string
-    {
-        $customDescription = $settings['custom_description'] ?? '';
+		return "# {$title}";
+	}
 
-        if (!empty($customDescription)) {
-            $description = $customDescription;
-        } else {
-            $description = get_bloginfo('description');
-        }
+	/**
+	 * Build the blockquote description.
+	 *
+	 * @param array $settings Plugin settings.
+	 * @return string Blockquote description or empty string.
+	 */
+	private function buildDescription( array $settings ): string {
+		$customDescription = $settings['custom_description'] ?? '';
 
-        if (empty($description)) {
-            return '';
-        }
+		if ( ! empty( $customDescription ) ) {
+			$description = $customDescription;
+		} else {
+			$description = get_bloginfo( 'description' );
+		}
 
-        /**
-         * Filter the llms.txt description (blockquote).
-         *
-         * @since 1.0.0
-         *
-         * @param string $description The description text.
-         * @param array  $settings    Plugin settings.
-         */
-        $description = apply_filters('llms_txt_description', $description, $settings);
+		if ( empty( $description ) ) {
+			return '';
+		}
 
-        // Format as blockquote.
-        $lines = explode("\n", $description);
-        $quotedLines = array_map(
-            static fn(string $line): string => '> ' . trim($line),
-            $lines
-        );
+		/**
+		 * Filter the llms.txt description (blockquote).
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param string $description The description text.
+		 * @param array  $settings    Plugin settings.
+		 */
+		$description = apply_filters( 'llms_txt_description', $description, $settings );
 
-        return implode("\n", $quotedLines);
-    }
+		// Format as blockquote.
+		$lines       = explode( "\n", $description );
+		$quotedLines = array_map(
+			static fn( string $line ): string => '> ' . trim( $line ),
+			$lines
+		);
 
-    /**
-     * Build additional info section.
-     *
-     * @return string Additional info or empty string.
-     */
-    private function buildAdditionalInfo(): string
-    {
-        $info = [];
+		return implode( "\n", $quotedLines );
+	}
 
-        // Add site URL.
-        $siteUrl = home_url('/');
-        $info[] = "Website: {$siteUrl}";
+	/**
+	 * Build additional info section.
+	 *
+	 * @return string Additional info or empty string.
+	 */
+	private function buildAdditionalInfo(): string {
+		$info = [];
 
-        /**
-         * Filter additional info for llms.txt.
-         *
-         * @since 1.0.0
-         *
-         * @param array $info Array of info lines.
-         */
-        $info = apply_filters('llms_txt_additional_info', $info);
+		// Add site URL.
+		$siteUrl = home_url( '/' );
+		$info[]  = "Website: {$siteUrl}";
 
-        if (empty($info)) {
-            return '';
-        }
+		/**
+		 * Filter additional info for llms.txt.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param array $info Array of info lines.
+		 */
+		$info = apply_filters( 'llms_txt_additional_info', $info );
 
-        return implode("\n", $info);
-    }
+		if ( empty( $info ) ) {
+			return '';
+		}
 
-    /**
-     * Get the content aggregator.
-     *
-     * @return ContentAggregator
-     */
-    public function getAggregator(): ContentAggregator
-    {
-        return $this->aggregator;
-    }
+		return implode( "\n", $info );
+	}
 
-    /**
-     * Get the cache handler.
-     *
-     * @return TransientCache
-     */
-    public function getCache(): TransientCache
-    {
-        return $this->cache;
-    }
+	/**
+	 * Get the content aggregator.
+	 *
+	 * @return ContentAggregator
+	 */
+	public function getAggregator(): ContentAggregator {
+		return $this->aggregator;
+	}
 
-    /**
-     * Force regeneration of llms.txt.
-     *
-     * @return string Freshly generated content.
-     */
-    public function regenerate(): string
-    {
-        $this->cache->invalidate();
-        return $this->generate(useCache: false);
-    }
+	/**
+	 * Get the cache handler.
+	 *
+	 * @return TransientCache
+	 */
+	public function getCache(): TransientCache {
+		return $this->cache;
+	}
+
+	/**
+	 * Force regeneration of llms.txt.
+	 *
+	 * @return string Freshly generated content.
+	 */
+	public function regenerate(): string {
+		$this->cache->invalidate();
+		return $this->generate( useCache: false );
+	}
 }
